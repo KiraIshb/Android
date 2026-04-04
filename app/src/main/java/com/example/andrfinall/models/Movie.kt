@@ -1,5 +1,6 @@
 package com.example.andrfinall.models
-
+import kotlinx.serialization.Serializable
+@Serializable
 data class Movie(
     val id: Int,
     val title: String,
@@ -10,5 +11,6 @@ data class Movie(
     val actors: List<String>,
     val director: String,
     val duration: Int,
-    val rating: Double
+    val rating: Double,
+    val posterUrl: String? = null
 )
