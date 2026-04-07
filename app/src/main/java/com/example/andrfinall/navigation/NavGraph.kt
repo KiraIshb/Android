@@ -9,12 +9,18 @@ import com.example.andrfinall.models.Movie
 import com.example.andrfinall.screens.HomeScreen
 import com.example.andrfinall.screens.ListScreen
 import com.example.andrfinall.screens.MovieDetailsScreen
-import com.example.andrfinall.screens.NotificationsScreen
+import com.example.andrfinall.screens.FilterScreen
+import com.example.andrfinall.screens.FavoritesScreen
 import com.example.andrfinall.viewmodels.MoviesViewModel
 import com.example.andrfinall.viewmodels.MoviesViewModelFactory
 import kotlinx.serialization.json.Json
 import java.net.URLDecoder
 import java.net.URLEncoder
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.example.andrfinall.utils.FilterPreferences
+
 
 @Composable
 fun NavGraph(
@@ -25,22 +31,24 @@ fun NavGraph(
 
     NavHost(
         navController = navController,
-        startDestination = NavItem.Home.route,
+        startDestination = NavItem.List.route,
         modifier = modifier
     ) {
-        composable(NavItem.Home.route) {
+        composable(NavItem.List.route) {
             HomeScreen()
         }
 
         composable(NavItem.List.route) {
-            ListScreen(
-                onMovieClick = { movie ->
-                    // Сериализуем фильм в JSON и кодируем для URL
-                    val movieJson = Json.encodeToString(Movie.serializer(), movie)
-                    val encodedMovie = URLEncoder.encode(movieJson, "UTF-8")
-                    navController.navigate("details/$encodedMovie")
-                }
-            )
+            val context = LocalContext.current
+            val prefs = remember { FilterPreferences(context) }
+            // Ключ заставляет пересоздавать экран при изменении фильтров
+            key(prefs.minRating, prefs.durationType) {
+                ListScreen(
+                    onMovieClick = { movie ->
+                        navController.navigate("details/${movie.id}")
+                    }
+                )
+            }
         }
 
         composable("details/{movieJson}") { backStackEntry ->
@@ -53,8 +61,12 @@ fun NavGraph(
             )
         }
 
-        composable(NavItem.Notifications.route) {
-            NotificationsScreen()
+        composable(NavItem.Filters.route) {
+            FilterScreen(navController = navController)
+        }
+
+        composable(NavItem.Favorites.route) {
+            FavoritesScreen()
         }
     }
 }
