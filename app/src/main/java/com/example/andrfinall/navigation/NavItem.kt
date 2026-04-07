@@ -1,9 +1,10 @@
 package com.example.andrfinall.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class NavItem(
@@ -11,7 +12,9 @@ sealed class NavItem(
     val title: String,
     val icon: ImageVector
 ) {
-    data object Home : NavItem("home", "Главная", Icons.Default.Home)
     data object List : NavItem("list", "Список", Icons.Default.List)
-    data object Notifications : NavItem("notifications", "Уведомления", Icons.Default.Notifications)
+    data object Profile : NavItem("profile", "Профиль", Icons.Default.Person)
+    data object Filters : NavItem("filters", "Фильтры", Icons.Default.Settings)
+
+    data object Favorites : NavItem("favorites", "Избранное", Icons.Default.Favorite)
 }

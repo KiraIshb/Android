@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.andrfinall.R
 import com.example.andrfinall.models.Movie
+import coil.compose.AsyncImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,8 +101,9 @@ fun MovieDetailsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.movie_poster_placeholder),
+
+                AsyncImage(
+                    model = movie.posterUrl,
                     contentDescription = "Постер фильма ${movie.title}",
                     modifier = Modifier
                         .size(width = 120.dp, height = 180.dp)
