@@ -20,6 +20,7 @@ import coil.compose.AsyncImage
 import com.example.andrfinall.data.datastore.Profile
 import com.example.andrfinall.utils.rememberImagePicker
 import com.example.andrfinall.viewmodels.ProfileViewModel
+import com.example.andrfinall.utils.AlarmScheduler
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,6 +30,28 @@ fun ProfileScreen(
 ) {
     val context = LocalContext.current
     val profile by viewModel.profile.collectAsState()
+
+    LaunchedEffect(profile) {
+        val alarmScheduler = AlarmScheduler(context)
+
+        // Проверяем разрешение на точные будильники
+        val alarmManager = context.getSystemService(android.app.AlarmManager::class.java)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            if (!alarmManager.canScheduleExactAlarms()) {
+                // Отправляем пользователя в настройки
+                val intent = android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                intent.data = android.net.Uri.parse("package:${context.packageName}")
+                context.startActivity(intent)
+                return@LaunchedEffect
+            }
+        }
+
+        if (profile.favoriteTime.isNotBlank()) {
+            alarmScheduler.scheduleAlarm(profile.fullName, profile.favoriteTime)
+        } else {
+            alarmScheduler.cancelAlarm()
+        }
+    }
 
     val imagePicker = rememberImagePicker { uri ->
         // Сохраняем URI фото
@@ -149,6 +172,23 @@ fun ProfileScreen(
                         } else {
                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         }
+                    )
+                }
+            }
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text("Время любимой пары", style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        text = profile.favoriteTime.ifEmpty { "Не указано" },
+                        style = MaterialTheme.typography.bodyLarge
                     )
                 }
             }
